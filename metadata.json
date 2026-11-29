@@ -1,0 +1,6 @@
+{
+  "name": "Vehicle Mapper",
+  "description": "Offline Android ANPR and vehicle class mapper with adaptive on-device ML/OCR, multi-camera controls, Indian plate validation, Room persistence, and Excel export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
