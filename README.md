@@ -20,6 +20,43 @@ A 100% offline, on-device Android Automatic Number Plate Recognition (ANPR) and 
   - Room database (`vehicle_mapper_anpr.db`) autosaves every log immediately with 160px-capped local JPEG thumbnails and monotonic `Sr. No.` surviving kills/deletes/restarts.
   - Pure-Kotlin OOXML `.xlsx` exporter produces `Vehicle_Mapper_Report_YYYY-MM-DD.xlsx` with two sheets (`Vehicle_Logs` with frozen bold header + `Class_Summary` with live `SUM` formula) shared via Android Share Sheet (`FileProvider`) or saved via SAF (`CreateDocument`).
 
+## What's New (v1.1)
+
+### Auto Capture (no shutter tap)
+- Tap the **AUTO ON / AUTO OFF** chip at the top-left of the camera to switch modes (also in Settings → Auto Capture).
+- With Auto ON the app reads all text in the frame every 280–650 ms (by phone tier), finds a valid Indian plate
+  (`AutoPlateLocator`), crops the **plate** and the **vehicle**, confirms the number across frames, and logs it automatically
+  with Mapper Class + plate type (**Private** white / **Commercial** yellow / **EV** green).
+- A plate seen only once is still logged, but flagged **VERIFY** so you can check the image.
+- Scanning starts by itself when the app opens (Settings → "Start scanning as soon as the app opens").
+
+### Reports portal (tap **REPORTS** in the header)
+- **Search** button for vehicle number / class, plus filters for Date, Mapper Class, Private / Commercial / EV and Verify-only.
+- Vehicle summary cards and a **Class × Private / Commercial / EV** table (tap any row or card to filter).
+- Every result shows the cropped plate and vehicle images; tap one for the large images, then Edit / Fix or Delete.
+- **Excel** and **Images ZIP** download buttons save to `Downloads/VehicleMapper` (Android 10+, no permission;
+  Android 9 and below opens the "Save as" picker). The share icons send the file to WhatsApp, Gmail, Drive and so on.
+  Downloads contain exactly the vehicles currently shown (search + filters applied).
+
+### Excel report
+`All_Vehicles` (plate image embedded in each row) • `Class_Summary` (class × plate type with live SUM formulas)
+• one sheet per Mapper Class • `Private`, `Commercial`, `EV` sheets. Landscape, fit-to-width printing, filter buttons on every sheet.
+
+### Images ZIP
+`<Class>/<Plate Type>/<SrNo>_<PLATE>_plate.jpg` and `_vehicle.jpg`, plus `index.csv` and the Excel report.
+
+### Fixes
+- Crash: "trying to use a recycled bitmap" when closing / saving the capture dialog.
+- Crash: out of memory on manual capture (12–50 MP stills are now capped at 2560 px and rotated + scaled in one pass).
+- Crash: exceptions in the fallback camera analyzer could kill the frame thread.
+- Lag: a full-resolution copy of *every* frame was made for the burst buffer (now about 3 per second);
+  the tracker no longer crops/scores plate regions on every frame; frames are skipped while the splash, settings,
+  reports or dialogs are open.
+- Auto-zoom ran away to 2.5× (it multiplied on every frame); now rate-limited to one step per 1.5 s and capped at 2×.
+- Pause toggling performed side effects inside a state update.
+- Plate thumbnails were only 160 px wide; plate crops are now saved at up to 640 px and a vehicle crop (960 px) is saved too.
+  The database migrates automatically (v1 → v2), so existing logs are kept.
+
 ## Threshold Tuning Per Phone Class
 
 | Setting | LOW (<= 3 GB / Budget) | MID (4 GB / Mid-Range) | HIGH (6+ GB / Flagship) |
